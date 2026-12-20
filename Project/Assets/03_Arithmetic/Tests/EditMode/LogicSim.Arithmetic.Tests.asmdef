@@ -1,0 +1,27 @@
+{
+    "name": "LogicSim.Arithmetic.Tests",
+    "rootNamespace": "LogicSim.Arithmetic.Tests",
+    "references": [
+        "LogicSim.Shared",
+        "LogicSim.GatesAndWires",
+        "LogicSim.CustomChips",
+        "LogicSim.Arithmetic",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

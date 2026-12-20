@@ -1,0 +1,19 @@
+{
+    "name": "LogicSim.Arithmetic",
+    "rootNamespace": "LogicSim.Arithmetic",
+    "references": [
+        "LogicSim.Shared",
+        "LogicSim.GatesAndWires",
+        "LogicSim.CustomChips",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

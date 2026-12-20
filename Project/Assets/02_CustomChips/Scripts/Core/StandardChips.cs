@@ -3,34 +3,35 @@ using UnityEngine;
 
 namespace LogicSim.CustomChips
 {
+    /// <summary> Builds a chip definition from code: parts placed by position, wires by part and pin </summary>
+    public sealed class Builder
+    {
+        public readonly ChipDefinition D;
+        public Builder(string name, Color32 colour, string[] inputs, string[] outputs)
+        {
+            D = new ChipDefinition { Name = name, Colour = colour };
+            D.Inputs.AddRange(inputs);
+            D.Outputs.AddRange(outputs);
+        }
+
+        public int Part(string chip, float x, float y)
+        {
+            int id = D.NextId;
+            D.Parts.Add(new PartInstance { Id = id, Chip = chip, Position = new Vector2(x, y) });
+            return id;
+        }
+
+        /// <summary> From part (or -1, the chip's inputs) pin, to part (or -1, the chip's outputs) pin </summary>
+        public Builder W(int fromPart, int fromPin, int toPart, int toPin)
+        {
+            D.Connect(fromPart, fromPin, toPart, toPin);
+            return this;
+        }
+    }
+
     /// <summary> The starter library: everything from NAND, each chip built only from the ones before it </summary>
     public static class StandardChips
     {
-        sealed class Builder
-        {
-            public readonly ChipDefinition D;
-            public Builder(string name, Color32 colour, string[] inputs, string[] outputs)
-            {
-                D = new ChipDefinition { Name = name, Colour = colour };
-                D.Inputs.AddRange(inputs);
-                D.Outputs.AddRange(outputs);
-            }
-
-            public int Part(string chip, float x, float y)
-            {
-                int id = D.NextId;
-                D.Parts.Add(new PartInstance { Id = id, Chip = chip, Position = new Vector2(x, y) });
-                return id;
-            }
-
-            /// <summary> From part (or -1, the chip's inputs) pin, to part (or -1, the chip's outputs) pin </summary>
-            public Builder W(int fromPart, int fromPin, int toPart, int toPin)
-            {
-                D.Connect(fromPart, fromPin, toPart, toPin);
-                return this;
-            }
-        }
-
         public static ChipLibrary Build()
         {
             var lib = new ChipLibrary();
@@ -65,7 +66,7 @@ namespace LogicSim.CustomChips
             var full = new Builder("FULL ADDER", new Color32(190, 110, 60, 255), new[] { "a", "b", "carry in" }, new[] { "sum", "carry" });
             int f1 = full.Part("HALF ADDER", -2.2f, 1f), f2 = full.Part("HALF ADDER", 0.6f, -0.4f), f3 = full.Part("OR", 3f, -2f);
             full.W(-1, 0, f1, 0).W(-1, 1, f1, 1).W(f1, 0, f2, 0).W(-1, 2, f2, 1).W(f1, 1, f3, 0).W(f2, 1, f3, 1)
-                .W(f2, 0, -1, 0).W(f3, 0, -1, 1);
+            .W(f2, 0, -1, 0).W(f3, 0, -1, 1);
             lib.Define(full.D);
 
             var add = new Builder("ADD4", new Color32(200, 90, 80, 255),

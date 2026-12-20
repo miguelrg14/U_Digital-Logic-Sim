@@ -53,8 +53,12 @@ namespace LogicSim.Menu
                 "Sebastian Lague, \"Digital Logic Sim\""),
 
             new DemoInfo("03", "Arithmetic", "Adders · ALU", Gates,
-                "From a half adder to an 8-bit ALU, with buses and displays.",
-                null, null, null, "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
+                "Two 8-bit ALUs in the style of Nand2Tetris's Hack, built from the chip library of 02 down to NAND and identical except for their adder: one ripples its carry bit by bit, the other works out every carry at once with a Kogge–Stone prefix tree. Six control bits pick among x+y, x−y, −x, x+1, x&y, x|y and the rest. Every change is replayed tick by tick as a logic-analyser trace of both.",
+                "AR_Arithmetic",
+                new[] { "Click a bit of x or y, or a control bit: flip it", "Panel: pick one of the 18 Hack functions", "Carry ripple: 255 + 1, the slowest change", "Replay, pause and speed of the trace" },
+                "Press Carry ripple: in the top trace the sum bits fall one after another as the carry climbs. Press Random a few times: " +
+                "lanes marked +n flicker before they settle, glitches a truth table never shows. The lookahead ALU settles in about half the ticks for 50 more NAND gates.",
+                "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
 
             new DemoInfo("04", "Memory", "Latches · Registers · RAM", Memory,
                 "Feedback loops that remember a bit, grown into registers and RAM.",
