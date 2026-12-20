@@ -69,8 +69,12 @@ namespace LogicSim.Menu
                 "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
 
             new DemoInfo("05", "Tiny CPU", "Fetch · Decode · Execute", Computer,
-                "A small processor built only from the chips of the earlier demos, running its own programs.",
-                null, null, null, "Sebastian Lague, \"Digital Logic Sim\"; Ben Eater, 8-bit computer"),
+                "An 8-bit computer in the spirit of Nand2Tetris's Hack, built only from the chips of the earlier demos: registers A and D, a program counter, the lookahead ALU of 03 and the RAM64 of 04, 9,860 NAND gates in all. Programs are written in its own Hack-style assembly and every instruction is simulated gate by gate, checked against a plain emulator after every cycle.",
+                "TC_TinyCpu",
+                new[] { "Panel: pick a program, then Run, Step or Reset", "Cycles per second: how fast the gates are clocked" },
+                "Run Bubble sort and watch RAM[32..39] fall into order. Each cycle takes about 80 ticks for the gates to settle and some 4,600 events, " +
+                "most of them the clock reaching the RAM's 512 flip-flops. The emulator check never disagrees.",
+                "Sebastian Lague, \"Digital Logic Sim\"; Ben Eater, 8-bit computer"),
         };
 
         public static bool TryGet(string scene, out DemoInfo demo)

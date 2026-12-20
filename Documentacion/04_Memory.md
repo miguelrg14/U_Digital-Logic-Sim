@@ -22,7 +22,8 @@ La memoria sale de la realimentación: dos NAND conectadas la una a la otra guar
 Si se sueltan /S y /R en el mismo tick, dos puertas exactamente iguales pasan a la vez a 0, luego a 1, y así
 para siempre. Las puertas reales nunca son iguales, así que el SR LATCH da a una de sus NAND un tick más de
 retardo (`PartInstance.Delay`, que se guarda en el JSON) y se asienta. `SR LATCH (EVEN)` mantiene la versión
-simétrica para enseñarlo.
+simétrica para enseñarlo. La lenta es la de Q: /Q se mueve siempre antes, así que todos los flip-flops se
+encienden guardando 0 y la RAM arranca a cero.
 
 ## Retardo inercial
 
@@ -42,8 +43,8 @@ dando lo mismo.
 - Por la puerta lenta, el camino de reset del latch tarda unos 5 ticks. Ese es su tiempo de *setup*: si el dato
   cambia menos de 5 ticks antes del flanco, el maestro no se ha asentado y la salida del flip-flop da un glitch.
 - La demo cambia el dato 2 ticks después de cada cambio de reloj, para que se vea el comportamiento canónico.
-- Un ciclo de reloj de la RAM64 aplica 4.938 eventos, casi todos del reloj llegando a sus 512 flip-flops. La
-  escritura en sí añade 93. En un chip real, el reloj es también lo que más consume.
+- Un ciclo de reloj de la RAM64 aplica 3.346 eventos, casi todos del reloj llegando a sus 512 flip-flops. La
+  escritura en sí añade 141. En un chip real, el reloj es también lo que más consume.
 
 ## Demo
 

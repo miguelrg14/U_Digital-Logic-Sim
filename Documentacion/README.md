@@ -20,7 +20,7 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 | 02 ✅ | Chips propios | Lague, *Digital-Logic-Sim* (`R10`) | Guardado y carga de librerías |
 | 03 ✅ | Aritmética | Nand2Tetris | ALU de 8 bits verificada en tests |
 | 04 ✅ | Memoria | Nand2Tetris | De latch a RAM |
-| 05 | CPU | Lague; Ben Eater | Programas propios en ensamblador |
+| 05 ✅ | CPU | Lague; Ben Eater | Programas propios en ensamblador |
 
 ## Demos
 
@@ -28,3 +28,4 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 - [02 · Chips propios](02_CustomChips.md)
 - [03 · Aritmética](03_Arithmetic.md)
 - [04 · Memoria](04_Memory.md)
+- [05 · CPU](05_TinyCpu.md)

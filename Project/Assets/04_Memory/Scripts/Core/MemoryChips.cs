@@ -33,10 +33,11 @@ namespace LogicSim.Memory
         {
             var b = new Builder(name, new Color32(170, 70, 70, 255), new[] { "/S", "/R" }, new[] { "Q", "/Q" });
             var w = new Wiring(b);
-            var q = w.Part(ChipLibrary.Nand, Sig.In(0));
-            // The /Q gate is one tick slower, the way no two real gates are exactly alike. Without that, letting go
-            // of /S and /R on the same tick leaves both outputs chasing each other for ever (see SR LATCH (EVEN))
-            var nq = w.Slow(ChipLibrary.Nand, slowDelay, Sig.In(1), q);
+            // The Q gate is one tick slower, the way no two real gates are exactly alike. Without that, letting go of
+            // /S and /R on the same tick leaves both outputs chasing each other for ever (see SR LATCH (EVEN)). With
+            // it, /Q always moves first: the latch powers up holding 0, and a release with both outputs high ends set
+            var q = w.Slow(ChipLibrary.Nand, slowDelay, Sig.In(0));
+            var nq = w.Part(ChipLibrary.Nand, Sig.In(1), q);
             w.Into(nq, q, 1);
             w.Out(q, 0);
             w.Out(nq, 1);

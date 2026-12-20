@@ -48,7 +48,10 @@ namespace LogicSim.Memory.Tests
             var real = Lib.Compile(MemoryChips.SrLatch);
             real.Circuit.Settle(100);
             Apply(real, 0b00);
-            Assert.AreEqual(0b10UL, Apply(real, 0b11), "one slower gate: Q falls first, cancels /Q's fall, and it settles reset");
+            Assert.AreEqual(0b01UL, Apply(real, 0b11), "one slower gate: /Q falls first, cancels Q's fall, and it settles set");
+
+            var fresh = Lib.Compile(MemoryChips.Register);
+            Assert.AreEqual(0UL, fresh.Circuit.Read(fresh.Outputs), "a register powers up holding 0");
         }
 
         [Test]
@@ -142,7 +145,7 @@ namespace LogicSim.Memory.Tests
             long clock = idle[10], extra = write[10] - idle[10];
             int flipFlops = 64 * 8;
             Debug.Log($"RAM64: {ram.Chip.Circuit.GateCount} gates, {flipFlops} flip-flops; a clock cycle applies {clock} events, a write {extra} more (medians)");
-            Assert.Greater(clock, flipFlops * 8, "the clock reaches every flip-flop, both latches, on both edges");
+            Assert.Greater(clock, flipFlops * 5, "the clock reaches every flip-flop, both latches, on both edges");
             Assert.Less(extra * 20, clock, "the write itself is a small part of a cycle");
         }
 

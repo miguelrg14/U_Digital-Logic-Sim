@@ -75,6 +75,12 @@ namespace LogicSim.CustomChips
         public int[] Inputs, Outputs;
         public int Nands;
         public readonly Dictionary<int, int[]> PartOutputs = new Dictionary<int, int[]>();
+
+        /// <summary>
+        ///     The output nets of every part at every depth, by the path of part ids from the top, such as "3/5/2":
+        ///     how a view reads a register deep inside a RAM without touching its pins
+        /// </summary>
+        public readonly Dictionary<string, int[]> Nested = new Dictionary<string, int[]>();
     }
 
     /// <summary>
@@ -192,7 +198,7 @@ namespace LogicSim.CustomChips
             for (int i = 0; i < inputs; i++) result.Inputs[i] = c.AddNet();
             var wanted = new int[OutputCount(chip)];
             for (int i = 0; i < wanted.Length; i++) wanted[i] = c.AddNet();
-            Expand(chip, 0, result.Inputs, wanted, c, ground, result.PartOutputs);
+            Expand(chip, 0, result.Inputs, wanted, c, ground, result.PartOutputs, "", result.Nested);
             result.Outputs = wanted;
             result.Nands = NandCount(chip);
             c.Settle(1000);
@@ -205,7 +211,8 @@ namespace LogicSim.CustomChips
         ///     and in loops. A part that drives one of the chip's outputs drives that net itself, so crossing a chip
         ///     boundary costs no delay; only an output wired straight to an input (or to nothing) needs a buffer
         /// </summary>
-        void Expand(string chip, int delay, int[] inputNets, int[] outputNets, Circuit c, int ground, Dictionary<int, int[]> record)
+        void Expand(string chip, int delay, int[] inputNets, int[] outputNets, Circuit c, int ground, Dictionary<int, int[]> record,
+            string path, Dictionary<string, int[]> nested)
         {
             if (IsPrimitive(chip))
             {
@@ -247,7 +254,8 @@ namespace LogicSim.CustomChips
             {
                 var ins = new int[InputCount(p.Chip)];
                 for (int i = 0; i < ins.Length; i++) ins[i] = Driver(p.Id, i);
-                Expand(p.Chip, p.Delay, ins, outputs[p.Id], c, ground, null);
+                Expand(p.Chip, p.Delay, ins, outputs[p.Id], c, ground, null, path + p.Id + "/", nested);
+                nested[path + p.Id] = outputs[p.Id];
             }
             for (int o = 0; o < outputNets.Length; o++)
                 if (!claimed[o])

@@ -1,0 +1,21 @@
+{
+    "name": "LogicSim.TinyCpu",
+    "rootNamespace": "LogicSim.TinyCpu",
+    "references": [
+        "LogicSim.Shared",
+        "LogicSim.GatesAndWires",
+        "LogicSim.CustomChips",
+        "LogicSim.Arithmetic",
+        "LogicSim.Memory",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
