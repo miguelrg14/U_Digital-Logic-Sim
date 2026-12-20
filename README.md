@@ -15,7 +15,7 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 | 01 | Event-driven simulation · gate delays · timing diagram | Gates and wires | ✅ |
 | 02 | Hierarchical chips · flattening to NAND · JSON library | Custom chips | ✅ |
 | 03 | Ripple vs lookahead adders · Hack ALU · settle traces | Arithmetic | ✅ |
-| 04 | Latches · registers · RAM | Memory | Planned |
+| 04 | SR and D latches · flip-flop · register · RAM8 and RAM64 | Memory | ✅ |
 | 05 | Fetch · decode · execute | Tiny CPU | Planned |
 
 Every demo has a help panel (**H**), a settings panel on the right, and **Esc** to return to the menu.
@@ -27,12 +27,15 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | ![A switch feeding an AND gate directly and through three inverters; the timing diagram shows a three-tick pulse on the output that logic says cannot happen](docs/media/01_gates_and_wires.png) | ![A full adder opened in the chip editor: two half adders and an OR, with its truth table in the panel](docs/media/02_custom_chips.png) |
 | **02 · ADD4: four full adders, 60 NAND gates** | **03 · Arithmetic** |
 | ![ADD4 adding 15 and 0 with a carry in: the carry runs through all four full adders](docs/media/02_custom_chips_add4.png) | ![Two 8-bit ALUs adding 30 and 160: the ripple-carry one glitches for 35 ticks, the lookahead one settles in 21](docs/media/03_arithmetic.png) |
+| **04 · Memory** | |
+| ![Timing diagram of a D latch and a flip-flop on the same clock and data, two SR latches let go at once (one oscillates for ever), and eight bytes of RAM](docs/media/04_memory.png) | |
 
 ## Highlights
 
 - **Gates and wires (01).** A gate-level simulator written from scratch, which every later demo runs on. Wires are nets holding one bit. A gate is evaluated only when one of its inputs changed, and it drives its output one tick later through a time-ordered event queue (a binary heap). The delay makes feedback well defined: a NAND latch remembers its bit, a ring of five inverters oscillates with a period of exactly 10 ticks, and a glitch shows up where logic says none can be: A AND NOT A lets a 3-tick pulse through when A rises, because NOT A arrives late. In a 64-bit ripple adder, single-bit changes cost 230 times fewer gate evaluations than evaluating every gate every tick; a carry through 32 bits takes 65 ticks, two gate delays per bit. The editor keeps each output's value when the circuit is rebuilt, so adding a wire does not wipe a latch.
 - **Custom chips (02).** Chips are made of chips, down to NAND, the one primitive: NOT is 1 NAND, AND 2, OR 3, XOR 4, a half adder 6, a full adder 15, a 4-bit adder 60. A chip may only use chips defined before it; containing itself, directly or deep inside, is refused, as is deleting a chip another one uses. To run, a chip is flattened into NAND gates on the simulator of 01. Each part's outputs get their nets before any part is built, so chips can be wired in loops. A part that drives one of the chip's outputs drives that net itself, so crossing a chip boundary costs no time: an AND settles in the same ticks as its two NANDs would. The library saves to and loads from JSON with the positions and colours of everything, and its truth tables come back identical. A bug found by the tests: `AddGate(kind, output, a, b)` picked the overload whose third argument was the delay. Inputs now always go as an array.
 - **Arithmetic (03).** Two 8-bit ALUs in the style of the Hack ALU of Nand2Tetris, built from the chip library of 02 and identical except for their adder. The ripple-carry adder is two ADD4 in a row, 120 NAND. The lookahead one is a Kogge–Stone prefix tree, 170 NAND: each bit generates or propagates a carry, bit 0 absorbs the carry in, and three levels at distance 1, 2 and 4 combine spans until every carry is known. Its prefix cell is 5 NAND: g = NAND(NOT g_hi, NAND(p_hi, g_lo)), p = p_hi AND p_lo. Six control bits (zx, nx, zy, ny, f, no) pick the function; x−y, for one, is NOT(NOT x + y). Every change is replayed as a tick-by-tick trace of both ALUs. Across 4,000 random changes the ripple adder's worst settling time is 35 ticks and the lookahead's 13. Over 3,000 random changes the ripple adder shows 8,710 glitching output bits, one of them flipping 10 more times than it had to.
+- **Memory (04).** Feedback does it: two NANDs wired into each other hold a bit. From that SR latch come a D latch (4 NAND), a master–slave flip-flop (9), an 8-bit register with load (104), RAM8 (1,091) and RAM64 (8,987), each from the one before. Two identical gates let go of /S and /R on the same tick chase each other for ever; real gates are never alike, so the SR latch gives one NAND a second tick of delay and settles. That needed inertial delays in the simulator of 01: a change that is undone before it lands is cancelled, so a pulse shorter than a gate never gets through it. Gates of one tick behave exactly as before. A RAM64 clock cycle applies 4,938 events, almost all of them the clock reaching its 512 flip-flops; the write itself adds 93. The timing diagram also shows the latch's setup time: about five ticks, because its reset path runs through the slower gate.
 - **Modular project.** Every demo has its own folder and assembly, and the plain C# core runs without a scene, so EditMode tests cover it.
 
 ## Tests
@@ -42,6 +45,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | `LogicSim.GatesAndWires.Tests` | Every gate follows its truth table; XOR from four NANDs is correct and settles in three gate delays; a 32-bit ripple adder adds 200 random pairs and its longest carry takes two ticks per bit; events cost over 20 times fewer evaluations than evaluating every gate every tick; a ring of five inverters flips every 5 ticks and never settles; the NAND latch remembers after its inputs are released, and across a rebuild; A AND NOT A glitches for exactly three ticks rising and not at all falling; the heap returns items in order |
 | `LogicSim.CustomChips.Tests` | NOT, AND, OR, XOR, half adder, full adder and ADD4, built only from NAND, match their truth tables; NAND counts add up through the hierarchy and flattening adds no gates; chip boundaries add no delay (ADD4 settles within 20 ticks); a chip cannot contain itself, an unknown chip or a wire to a missing pin, and a chip in use cannot be removed; the library saves and loads back with the same truth tables, colours and positions; a new chip built from library chips behaves as one; an output wired straight from an input gets a buffer |
 | `LogicSim.Arithmetic.Tests` | MUX and PREFIX truth tables; both 8-bit adders checked on all 131,072 input pairs with carry; NAND counts (MUX 4, PREFIX 5, ADD8 120, lookahead 170, ALU 320 and 370); the lookahead adder settles at least a third faster in the worst case; the ripple adder glitches while its carry travels; both ALUs match a reference on all 64 control combinations; the 18 Hack functions do what their names say; the ALUs survive the library file |
+| `LogicSim.Memory.Tests` | The SR latch sets, resets and holds; two identical gates released together never settle while a slower gate settles; the D latch is transparent while enabled; the flip-flop only changes on the rising edge; a register loads only when asked; RAM8 and RAM64 remember every word through 400 random reads and writes; the clock costs far more events than the write; NAND counts; gate delays survive the library file |
 
 ## How to run
 
@@ -66,6 +70,7 @@ Project/                        Unity project
     01_GatesAndWires/           Event-driven simulator, board editor model, presets, editor demo
     02_CustomChips/             Chip library, flattening to NAND, truth tables, JSON, chip editor
     03_Arithmetic/              Adders, prefix tree, Hack-style ALU, settle traces
+    04_Memory/                  Latches, flip-flop, register, RAM8 and RAM64, live timing diagram
 Documentacion/                  Study notes for each demo (Spanish)
 docs/media/                     Screenshots for this README
 ```

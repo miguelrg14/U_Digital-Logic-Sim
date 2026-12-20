@@ -14,6 +14,12 @@ namespace LogicSim.CustomChips
         public int Id;
         public string Chip;
         public Vector2 Position;
+
+        /// <summary>
+        ///     Ticks a NAND takes to respond, 0 meaning the usual 1. Only NANDs use it. Real gates are never exactly
+        ///     alike, and a latch made of two identical ones can oscillate for ever: one slower gate settles it
+        /// </summary>
+        public int Delay;
     }
 
     /// <summary>
@@ -186,7 +192,7 @@ namespace LogicSim.CustomChips
             for (int i = 0; i < inputs; i++) result.Inputs[i] = c.AddNet();
             var wanted = new int[OutputCount(chip)];
             for (int i = 0; i < wanted.Length; i++) wanted[i] = c.AddNet();
-            Expand(chip, result.Inputs, wanted, c, ground, result.PartOutputs);
+            Expand(chip, 0, result.Inputs, wanted, c, ground, result.PartOutputs);
             result.Outputs = wanted;
             result.Nands = NandCount(chip);
             c.Settle(1000);
@@ -199,11 +205,11 @@ namespace LogicSim.CustomChips
         ///     and in loops. A part that drives one of the chip's outputs drives that net itself, so crossing a chip
         ///     boundary costs no delay; only an output wired straight to an input (or to nothing) needs a buffer
         /// </summary>
-        void Expand(string chip, int[] inputNets, int[] outputNets, Circuit c, int ground, Dictionary<int, int[]> record)
+        void Expand(string chip, int delay, int[] inputNets, int[] outputNets, Circuit c, int ground, Dictionary<int, int[]> record)
         {
             if (IsPrimitive(chip))
             {
-                c.AddGate(GateKind.Nand, outputNets[0], new[] { inputNets[0], inputNets[1] });
+                c.AddGate(GateKind.Nand, outputNets[0], new[] { inputNets[0], inputNets[1] }, Math.Max(1, delay));
                 return;
             }
             var d = Get(chip);
@@ -241,7 +247,7 @@ namespace LogicSim.CustomChips
             {
                 var ins = new int[InputCount(p.Chip)];
                 for (int i = 0; i < ins.Length; i++) ins[i] = Driver(p.Id, i);
-                Expand(p.Chip, ins, outputs[p.Id], c, ground, null);
+                Expand(p.Chip, p.Delay, ins, outputs[p.Id], c, ground, null);
             }
             for (int o = 0; o < outputNets.Length; o++)
                 if (!claimed[o])

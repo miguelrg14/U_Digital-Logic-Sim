@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/03_Arithmetic/Scenes/AR_Arithmetic.unity
     guid: 57f86baf0192a0245a32c46b3a6544e9
+  - enabled: 1
+    path: Assets/04_Memory/Scenes/ME_Memory.unity
+    guid: b1f76a695889dae4da533e7d2a20319f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

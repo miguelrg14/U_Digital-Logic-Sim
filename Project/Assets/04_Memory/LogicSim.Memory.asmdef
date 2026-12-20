@@ -1,0 +1,20 @@
+{
+    "name": "LogicSim.Memory",
+    "rootNamespace": "LogicSim.Memory",
+    "references": [
+        "LogicSim.Shared",
+        "LogicSim.GatesAndWires",
+        "LogicSim.CustomChips",
+        "LogicSim.Arithmetic",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

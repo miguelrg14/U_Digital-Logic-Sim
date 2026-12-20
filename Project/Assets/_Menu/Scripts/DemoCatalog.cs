@@ -61,8 +61,12 @@ namespace LogicSim.Menu
                 "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
 
             new DemoInfo("04", "Memory", "Latches · Registers · RAM", Memory,
-                "Feedback loops that remember a bit, grown into registers and RAM.",
-                null, null, null, "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
+                "Memory from feedback: two NANDs wired into each other hold a bit. From that SR latch come a D latch, an edge-triggered flip-flop, an 8-bit register and RAM of 8 and 64 bytes, each built from the one before, all down to NAND. A live timing diagram shows the latch following its input while the clock is high and the flip-flop sampling it only as the clock rises, and why two perfectly identical gates can oscillate for ever.",
+                "ME_Memory",
+                new[] { "Click d: flip the data line yourself", "Release SR latches: let go of /S and /R at once", "Panel: address and value, then Write: one clock cycle", "Click a word of the RAM: select it" },
+                "Compare latch Q and flip-flop Q: the latch copies d whenever the clock is high, the flip-flop only at each rising edge. " +
+                "Release the SR latches: the latch of identical gates oscillates for ever, the one with a slower gate settles at once.",
+                "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
 
             new DemoInfo("05", "Tiny CPU", "Fetch · Decode · Execute", Computer,
                 "A small processor built only from the chips of the earlier demos, running its own programs.",

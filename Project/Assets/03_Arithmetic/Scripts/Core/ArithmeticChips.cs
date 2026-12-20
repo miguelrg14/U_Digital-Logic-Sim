@@ -5,18 +5,6 @@ using UnityEngine;
 
 namespace LogicSim.Arithmetic
 {
-    /// <summary> A signal inside a chip being built: a part's output pin, or one of the chip's inputs (part -1) </summary>
-    public readonly struct Sig
-    {
-        public readonly int Part, Pin;
-        public Sig(int part, int pin)
-        {
-            Part = part;
-            Pin = pin;
-        }
-        public static Sig In(int i) => new Sig(-1, i);
-    }
-
     /// <summary>
     ///     The arithmetic chips, added on top of the starter library of 02 and built the same way, from chips
     ///     already in the library. Two 8-bit adders: a ripple-carry one, two ADD4 in a row, and a parallel-prefix
@@ -34,31 +22,14 @@ namespace LogicSim.Arithmetic
         /// <summary> The ALUs' outputs, in order: out0–out7, then zero and negative </summary>
         public const int Zero = Bits, Negative = Bits + 1;
 
-        sealed class Wiring
-        {
-            readonly Builder b;
-            int column;
-            public Wiring(Builder builder) => b = builder;
-
-            public Sig Part(string chip, params Sig[] inputs)
-            {
-                int id = b.Part(chip, column % 12 * 2.6f - 14f, column / 12 * -1.6f + 8f);
-                column++;
-                for (int i = 0; i < inputs.Length; i++) b.W(inputs[i].Part, inputs[i].Pin, id, i);
-                return new Sig(id, 0);
-            }
-
-            public void Out(Sig s, int output) => b.W(s.Part, s.Pin, -1, output);
-        }
-
-        static string[] Bus(string name, int n)
+        public static string[] Bus(string name, int n)
         {
             var names = new string[n];
             for (int i = 0; i < n; i++) names[i] = name + i;
             return names;
         }
 
-        static string[] Concat(params string[][] parts)
+        public static string[] Concat(params string[][] parts)
         {
             var all = new List<string>();
             foreach (var p in parts) all.AddRange(p);

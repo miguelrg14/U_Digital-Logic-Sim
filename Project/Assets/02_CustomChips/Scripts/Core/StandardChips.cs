@@ -14,10 +14,10 @@ namespace LogicSim.CustomChips
             D.Outputs.AddRange(outputs);
         }
 
-        public int Part(string chip, float x, float y)
+        public int Part(string chip, float x, float y, int delay = 0)
         {
             int id = D.NextId;
-            D.Parts.Add(new PartInstance { Id = id, Chip = chip, Position = new Vector2(x, y) });
+            D.Parts.Add(new PartInstance { Id = id, Chip = chip, Position = new Vector2(x, y), Delay = delay });
             return id;
         }
 
@@ -27,6 +27,43 @@ namespace LogicSim.CustomChips
             D.Connect(fromPart, fromPin, toPart, toPin);
             return this;
         }
+    }
+
+    /// <summary> A signal inside a chip being built: a part's output pin, or one of the chip's inputs (part -1) </summary>
+    public readonly struct Sig
+    {
+        public readonly int Part, Pin;
+        public Sig(int part, int pin)
+        {
+            Part = part;
+            Pin = pin;
+        }
+        public static Sig In(int i) => new Sig(-1, i);
+        public Sig Output(int pin) => new Sig(Part, pin);
+    }
+
+    /// <summary> Builds a chip by plugging signals into parts; parts are laid out on a grid as they come </summary>
+    public sealed class Wiring
+    {
+        readonly Builder b;
+        int column;
+        public Wiring(Builder builder) => b = builder;
+
+        public Sig Part(string chip, params Sig[] inputs) => Slow(chip, 0, inputs);
+
+        /// <summary> A part with a delay of its own (NAND only), see <see cref="PartInstance.Delay"/> </summary>
+        public Sig Slow(string chip, int delay, params Sig[] inputs)
+        {
+            int id = b.Part(chip, column % 12 * 2.6f - 14f, column / 12 * -1.6f + 8f, delay);
+            column++;
+            for (int i = 0; i < inputs.Length; i++) b.W(inputs[i].Part, inputs[i].Pin, id, i);
+            return new Sig(id, 0);
+        }
+
+        /// <summary> Wires a part's input after the part exists, for feedback loops </summary>
+        public void Into(Sig from, Sig part, int input) => b.W(from.Part, from.Pin, part.Part, input);
+
+        public void Out(Sig s, int output) => b.W(s.Part, s.Pin, -1, output);
     }
 
     /// <summary> The starter library: everything from NAND, each chip built only from the ones before it </summary>

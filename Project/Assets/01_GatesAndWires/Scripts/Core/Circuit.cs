@@ -11,7 +11,10 @@ namespace LogicSim.GatesAndWires
     ///     after a delay in ticks. Nothing is evaluated unless one of its inputs changed: setting a net queues an
     ///     event, each tick applies the events due, and only the gates fed by nets that really changed are
     ///     evaluated, scheduling their own output events. A delay of at least one tick makes feedback loops
-    ///     (latches, oscillators) well defined
+    ///     (latches, oscillators) well defined.
+    ///     Delays are inertial, as in real gates: if a gate changes its mind before its output has changed, the
+    ///     pending change is cancelled, so a pulse shorter than a gate's delay never gets through it. With one-tick
+    ///     delays nothing can change in between, so this only matters for slower gates
     /// </summary>
     public sealed class Circuit
     {
@@ -25,7 +28,7 @@ namespace LogicSim.GatesAndWires
         struct Event : IComparable<Event>
         {
             public long Time, Order;
-            public int Net;
+            public int Net, Generation;
             public bool Value;
 
             public int CompareTo(Event other) => Time != other.Time ? Time.CompareTo(other.Time) : Order.CompareTo(other.Order);
@@ -36,12 +39,14 @@ namespace LogicSim.GatesAndWires
         readonly List<bool> projected = new List<bool>();
         readonly List<List<int>> fanout = new List<List<int>>();
         readonly List<int> changes = new List<int>();
+        // Bumped whenever a net's pending change is replaced: queued events of an older generation are stale
+        readonly List<int> generation = new List<int>();
         readonly List<GateData> gates = new List<GateData>();
         readonly MinHeap<Event> queue = new MinHeap<Event>();
         readonly List<int> dirty = new List<int>();
         readonly List<int> dirtyMark = new List<int>();
         long order;
-        int mark;
+        int mark, live;
 
         public long Time { get; private set; }
         /// <summary> Gate evaluations so far: the work an event-driven simulator saves </summary>
@@ -49,7 +54,7 @@ namespace LogicSim.GatesAndWires
         public long EventsApplied { get; private set; }
         public int NetCount => values.Count;
         public int GateCount => gates.Count;
-        public int Pending => queue.Count;
+        public int Pending => live;
 
         public bool this[int net] => values[net];
 
@@ -65,6 +70,7 @@ namespace LogicSim.GatesAndWires
             projected.Add(value);
             fanout.Add(new List<int>());
             changes.Add(0);
+            generation.Add(0);
             return values.Count - 1;
         }
 
@@ -117,21 +123,25 @@ namespace LogicSim.GatesAndWires
         }
 
         /// <summary> Drives a net from outside (a switch), taking effect now </summary>
-        public void Set(int net, bool value)
+        public void Set(int net, bool value) => Drive(net, value, 0);
+
+        /// <summary> Makes <paramref name="value"/> the net's next value, replacing whatever change was pending </summary>
+        void Drive(int net, bool value, int delay)
         {
             if (projected[net] == value) return;
+            if (projected[net] != values[net]) live--; // the pending change is cancelled
             projected[net] = value;
-            queue.Push(new Event { Time = Time, Order = order++, Net = net, Value = value });
+            generation[net]++;
+            if (value == values[net]) return; // back where it is now: a pulse shorter than the delay, swallowed
+            live++;
+            queue.Push(new Event { Time = Time + delay, Order = order++, Net = net, Value = value, Generation = generation[net] });
         }
 
         void Schedule(int gateIndex)
         {
             var g = gates[gateIndex];
             Evaluations++;
-            bool v = Evaluate(g.Kind, g.Inputs, n => values[n]);
-            if (v == projected[g.Output]) return;
-            projected[g.Output] = v;
-            queue.Push(new Event { Time = Time + g.Delay, Order = order++, Net = g.Output, Value = v });
+            Drive(g.Output, Evaluate(g.Kind, g.Inputs, n => values[n]), g.Delay);
         }
 
         /// <summary> Applies every event due now, evaluates the gates they reach, and moves time on one tick </summary>
@@ -142,6 +152,8 @@ namespace LogicSim.GatesAndWires
             while (queue.Count > 0 && queue.Peek().Time <= Time)
             {
                 var e = queue.Pop();
+                if (e.Generation != generation[e.Net]) continue;
+                live--;
                 if (values[e.Net] == e.Value) continue;
                 values[e.Net] = e.Value;
                 changes[e.Net]++;
@@ -164,10 +176,10 @@ namespace LogicSim.GatesAndWires
         {
             for (int t = 0; t < limit; t++)
             {
-                if (queue.Count == 0) return t;
+                if (live == 0) return t;
                 Tick();
             }
-            return queue.Count == 0 ? limit : -1;
+            return live == 0 ? limit : -1;
         }
 
         /// <summary> Unsigned value of a group of nets, least significant first </summary>
