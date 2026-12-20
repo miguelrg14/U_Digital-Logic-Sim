@@ -12,13 +12,30 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 
 | # | Technique | Demo | Status |
 |---|-----------|------|--------|
-| 01 | Event-driven simulation | Gates and wires | Planned |
+| 01 | Event-driven simulation · gate delays · timing diagram | Gates and wires | ✅ |
 | 02 | Hierarchical circuits | Custom chips | Planned |
 | 03 | Adders · ALU | Arithmetic | Planned |
 | 04 | Latches · registers · RAM | Memory | Planned |
 | 05 | Fetch · decode · execute | Tiny CPU | Planned |
 
 Every demo has a help panel (**H**), a settings panel on the right, and **Esc** to return to the menu.
+
+## Screenshots
+
+| **01 · Gates and wires** | |
+|---|---|
+| ![A switch feeding an AND gate directly and through three inverters; the timing diagram shows a three-tick pulse on the output that logic says cannot happen](docs/media/01_gates_and_wires.png) | |
+
+## Highlights
+
+- **Gates and wires (01).** A gate-level simulator written from scratch, which every later demo runs on. Wires are nets holding one bit. A gate is evaluated only when one of its inputs changed, and it drives its output one tick later through a time-ordered event queue (a binary heap). The delay makes feedback well defined: a NAND latch remembers its bit, a ring of five inverters oscillates with a period of exactly 10 ticks, and a glitch shows up where logic says none can be: A AND NOT A lets a 3-tick pulse through when A rises, because NOT A arrives late. In a 64-bit ripple adder, single-bit changes cost 230 times fewer gate evaluations than evaluating every gate every tick; a carry through 32 bits takes 65 ticks, two gate delays per bit. The editor keeps each output's value when the circuit is rebuilt, so adding a wire does not wipe a latch.
+- **Modular project.** Every demo has its own folder and assembly, and the plain C# core runs without a scene, so EditMode tests cover it.
+
+## Tests
+
+| Assembly | What it checks |
+|----------|----------------|
+| `LogicSim.GatesAndWires.Tests` | Every gate follows its truth table; XOR from four NANDs is correct and settles in three gate delays; a 32-bit ripple adder adds 200 random pairs and its longest carry takes two ticks per bit; events cost over 20 times fewer evaluations than evaluating every gate every tick; a ring of five inverters flips every 5 ticks and never settles; the NAND latch remembers after its inputs are released, and across a rebuild; A AND NOT A glitches for exactly three ticks rising and not at all falling; the heap returns items in order |
 
 ## How to run
 
@@ -40,6 +57,7 @@ Project/                        Unity project
   Assets/
     _Menu/                      Main menu, demo catalog, help panel, navigation and editor setup
     _Shared/                    Code reused by every demo: skin, settings panel, charts, shape drawing, cameras, input
+    01_GatesAndWires/           Event-driven simulator, board editor model, presets, editor demo
 Documentacion/                  Study notes for each demo (Spanish)
 docs/media/                     Screenshots for this README
 ```

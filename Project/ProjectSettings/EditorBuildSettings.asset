@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Menu/Scenes/MainMenu.unity
     guid: b6cf7d657aa384e44ad703d346e5df32
+  - enabled: 1
+    path: Assets/01_GatesAndWires/Scenes/GW_GatesAndWires.unity
+    guid: 1728c1930b1af0d45a1a9a6bddbdfecf
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -37,8 +37,12 @@ namespace LogicSim.Menu
         public static readonly DemoInfo[] Demos =
         {
             new DemoInfo("01", "Gates & Wires", "Event-Driven Simulation", Gates,
-                "Place NAND gates, wire them and watch signals propagate step by step.",
-                null, null, null, "Sebastian Lague, \"Exploring How Computers Work\" and \"Digital Logic Sim\""),
+                "A circuit editor on an event-driven simulator written from scratch: wires are nets, gates react only when an input changes and drive their output one tick later. Feedback is well defined, so latches remember and inverter rings oscillate; the timing diagram shows glitches that pure logic says cannot happen.",
+                "GW_GatesAndWires",
+                new[] { "Click a switch: flip it", "Drag a part: move it", "Drag from an output pin to an input pin: wire", "Right-click a part or an input pin: delete", "Wheel / middle drag: zoom and pan" },
+                "Load the glitch circuit and flip A: the lamp should stay dark, as A AND NOT A is always 0, but NOT A arrives " +
+                "three ticks late and a pulse slips through. The ring oscillator never settles: one edge runs round it every 10 ticks.",
+                "Sebastian Lague, \"Exploring How Computers Work\" and \"Digital Logic Sim\""),
 
             new DemoInfo("02", "Custom Chips", "Hierarchical Circuits", Gates,
                 "Pack a circuit into a chip, reuse it inside other chips, and save and load the library.",
