@@ -68,7 +68,8 @@ namespace LogicSim.GatesAndWires
             return values.Count - 1;
         }
 
-        public int AddGate(GateKind kind, int output, int delay, params int[] inputs)
+        /// <summary> Inputs go as an array so they can never be mistaken for the delay </summary>
+        public int AddGate(GateKind kind, int output, int[] inputs, int delay = 1)
         {
             if (delay < 1) throw new ArgumentOutOfRangeException(nameof(delay), "a gate needs at least one tick of delay");
             int index = gates.Count;
@@ -79,8 +80,6 @@ namespace LogicSim.GatesAndWires
             Schedule(index);
             return index;
         }
-
-        public int AddGate(GateKind kind, int output, params int[] inputs) => AddGate(kind, output, 1, inputs);
 
         /// <summary> Builds a gate and its output net in one go; returns the net </summary>
         public int Gate(GateKind kind, params int[] inputs)

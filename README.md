@@ -13,7 +13,7 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 | # | Technique | Demo | Status |
 |---|-----------|------|--------|
 | 01 | Event-driven simulation · gate delays · timing diagram | Gates and wires | ✅ |
-| 02 | Hierarchical circuits | Custom chips | Planned |
+| 02 | Hierarchical chips · flattening to NAND · JSON library | Custom chips | ✅ |
 | 03 | Adders · ALU | Arithmetic | Planned |
 | 04 | Latches · registers · RAM | Memory | Planned |
 | 05 | Fetch · decode · execute | Tiny CPU | Planned |
@@ -22,13 +22,16 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 
 ## Screenshots
 
-| **01 · Gates and wires** | |
+| **01 · Gates and wires** | **02 · Custom chips** |
 |---|---|
-| ![A switch feeding an AND gate directly and through three inverters; the timing diagram shows a three-tick pulse on the output that logic says cannot happen](docs/media/01_gates_and_wires.png) | |
+| ![A switch feeding an AND gate directly and through three inverters; the timing diagram shows a three-tick pulse on the output that logic says cannot happen](docs/media/01_gates_and_wires.png) | ![A full adder opened in the chip editor: two half adders and an OR, with its truth table in the panel](docs/media/02_custom_chips.png) |
+| **02 · ADD4: four full adders, 60 NAND gates** | |
+| ![ADD4 adding 15 and 0 with a carry in: the carry runs through all four full adders](docs/media/02_custom_chips_add4.png) | |
 
 ## Highlights
 
 - **Gates and wires (01).** A gate-level simulator written from scratch, which every later demo runs on. Wires are nets holding one bit. A gate is evaluated only when one of its inputs changed, and it drives its output one tick later through a time-ordered event queue (a binary heap). The delay makes feedback well defined: a NAND latch remembers its bit, a ring of five inverters oscillates with a period of exactly 10 ticks, and a glitch shows up where logic says none can be: A AND NOT A lets a 3-tick pulse through when A rises, because NOT A arrives late. In a 64-bit ripple adder, single-bit changes cost 230 times fewer gate evaluations than evaluating every gate every tick; a carry through 32 bits takes 65 ticks, two gate delays per bit. The editor keeps each output's value when the circuit is rebuilt, so adding a wire does not wipe a latch.
+- **Custom chips (02).** Chips are made of chips, down to NAND, the one primitive: NOT is 1 NAND, AND 2, OR 3, XOR 4, a half adder 6, a full adder 15, a 4-bit adder 60. A chip may only use chips defined before it; containing itself, directly or deep inside, is refused, as is deleting a chip another one uses. To run, a chip is flattened into NAND gates on the simulator of 01. Each part's outputs get their nets before any part is built, so chips can be wired in loops. A part that drives one of the chip's outputs drives that net itself, so crossing a chip boundary costs no time: an AND settles in the same ticks as its two NANDs would. The library saves to and loads from JSON with the positions and colours of everything, and its truth tables come back identical. A bug found by the tests: `AddGate(kind, output, a, b)` picked the overload whose third argument was the delay. Inputs now always go as an array.
 - **Modular project.** Every demo has its own folder and assembly, and the plain C# core runs without a scene, so EditMode tests cover it.
 
 ## Tests
@@ -36,6 +39,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | Assembly | What it checks |
 |----------|----------------|
 | `LogicSim.GatesAndWires.Tests` | Every gate follows its truth table; XOR from four NANDs is correct and settles in three gate delays; a 32-bit ripple adder adds 200 random pairs and its longest carry takes two ticks per bit; events cost over 20 times fewer evaluations than evaluating every gate every tick; a ring of five inverters flips every 5 ticks and never settles; the NAND latch remembers after its inputs are released, and across a rebuild; A AND NOT A glitches for exactly three ticks rising and not at all falling; the heap returns items in order |
+| `LogicSim.CustomChips.Tests` | NOT, AND, OR, XOR, half adder, full adder and ADD4, built only from NAND, match their truth tables; NAND counts add up through the hierarchy and flattening adds no gates; chip boundaries add no delay (ADD4 settles within 20 ticks); a chip cannot contain itself, an unknown chip or a wire to a missing pin, and a chip in use cannot be removed; the library saves and loads back with the same truth tables, colours and positions; a new chip built from library chips behaves as one; an output wired straight from an input gets a buffer |
 
 ## How to run
 
@@ -58,6 +62,7 @@ Project/                        Unity project
     _Menu/                      Main menu, demo catalog, help panel, navigation and editor setup
     _Shared/                    Code reused by every demo: skin, settings panel, charts, shape drawing, cameras, input
     01_GatesAndWires/           Event-driven simulator, board editor model, presets, editor demo
+    02_CustomChips/             Chip library, flattening to NAND, truth tables, JSON, chip editor
 Documentacion/                  Study notes for each demo (Spanish)
 docs/media/                     Screenshots for this README
 ```

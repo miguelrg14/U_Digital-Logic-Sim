@@ -17,7 +17,7 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 | # | Demo | Referencia | Qué aporto yo |
 |---|------|------------|---------------|
 | 01 ✅ | Puertas y cables | Lague, *Digital-Logic-Sim* (`R10`), *Exploring How Computers Work* | Simulación por eventos con tests |
-| 02 | Chips propios | Lague, *Digital-Logic-Sim* (`R10`) | Guardado y carga de librerías |
+| 02 ✅ | Chips propios | Lague, *Digital-Logic-Sim* (`R10`) | Guardado y carga de librerías |
 | 03 | Aritmética | Nand2Tetris | ALU de 8 bits verificada en tests |
 | 04 | Memoria | Nand2Tetris | De latch a RAM |
 | 05 | CPU | Lague; Ben Eater | Programas propios en ensamblador |
@@ -25,3 +25,4 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 ## Demos
 
 - [01 · Puertas y cables](01_GatesAndWires.md)
+- [02 · Chips propios](02_CustomChips.md)

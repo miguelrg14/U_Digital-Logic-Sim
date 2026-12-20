@@ -45,8 +45,12 @@ namespace LogicSim.Menu
                 "Sebastian Lague, \"Exploring How Computers Work\" and \"Digital Logic Sim\""),
 
             new DemoInfo("02", "Custom Chips", "Hierarchical Circuits", Gates,
-                "Pack a circuit into a chip, reuse it inside other chips, and save and load the library.",
-                null, null, null, "Sebastian Lague, \"Digital Logic Sim\""),
+                "A chip editor on top of the event-driven simulator: chips are made of chips, all the way down to NAND. Open a library chip to see how it is built, build a new one on the board and save it, and it joins the palette for the next chip. A chip is flattened into NAND gates to run, so crossing a chip boundary costs no time, and the library saves to JSON.",
+                "CC_CustomChips",
+                new[] { "Click an input on the left: flip it", "Drag from an output pin to an input pin: wire", "Drag a chip: move it", "Right-click a chip or an input pin: delete", "Panel: add, open, save chips; save and load the library" },
+                "Open ADD4 and follow a carry through the full adders. The panel counts the NAND gates each chip flattens to: " +
+                "NOT is 1, XOR 4, a full adder 15, ADD4 60. Build something new from them, save it, and it can be used inside the next chip.",
+                "Sebastian Lague, \"Digital Logic Sim\""),
 
             new DemoInfo("03", "Arithmetic", "Adders · ALU", Gates,
                 "From a half adder to an 8-bit ALU, with buses and displays.",
