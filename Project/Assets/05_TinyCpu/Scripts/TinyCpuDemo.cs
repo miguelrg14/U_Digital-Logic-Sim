@@ -135,7 +135,7 @@ namespace LogicSim.TinyCpu
             float scale = OverlayScale.Current;
             if (mono == null || mono.fontSize != Mathf.RoundToInt(12 * scale))
             {
-                var font = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New", "Menlo", "monospace" }, 14);
+                var font = LabSkin.Monospace(14);
                 mono = Style(GUI.skin.label, Mathf.RoundToInt(12 * scale), new Color(0.72f, 0.76f, 0.86f), false, font);
                 monoBold = Style(GUI.skin.label, Mathf.RoundToInt(12 * scale), Color.white, true, font);
                 label = Style(GUI.skin.label, Mathf.RoundToInt(14 * scale), Color.white, true);
