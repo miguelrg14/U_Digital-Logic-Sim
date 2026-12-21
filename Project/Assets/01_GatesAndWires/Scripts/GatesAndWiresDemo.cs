@@ -270,7 +270,7 @@ namespace LogicSim.GatesAndWires
             PanelGUI.Title("Gates & Wires", "Event-driven simulation");
             PanelGUI.Header("Circuit");
             for (int i = 0; i < Board.PresetNames.Length; i++)
-                if (PanelGUI.Button((i == preset ? "▶ " : "") + Board.PresetNames[i]))
+                if (PanelGUI.Button((i == preset ? "• " : "") + Board.PresetNames[i]))
                     Load(i);
 
             PanelGUI.Header("Add a part");
