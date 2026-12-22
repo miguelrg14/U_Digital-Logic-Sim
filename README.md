@@ -10,13 +10,13 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 
 ## Demos
 
-| # | Technique | Demo | Status |
-|---|-----------|------|--------|
-| 01 | Event-driven simulation · gate delays · timing diagram | Gates and wires | ✅ |
-| 02 | Hierarchical chips · flattening to NAND · JSON library | Custom chips | ✅ |
-| 03 | Ripple vs lookahead adders · Hack ALU · settle traces | Arithmetic | ✅ |
-| 04 | SR and D latches · flip-flop · register · RAM8 and RAM64 | Memory | ✅ |
-| 05 | 8-bit Hack-style computer · own assembler · four programs | Tiny CPU | ✅ |
+| # | Technique | Demo |
+|---|-----------|------|
+| 01 | Event-driven simulation · gate delays · timing diagram | Gates and wires |
+| 02 | Hierarchical chips · flattening to NAND · JSON library | Custom chips |
+| 03 | Ripple vs lookahead adders · Hack ALU · settle traces | Arithmetic |
+| 04 | SR and D latches · flip-flop · register · RAM8 and RAM64 | Memory |
+| 05 | 8-bit Hack-style computer · own assembler · four programs | Tiny CPU |
 
 Every demo has a help panel (**H**), a settings panel on the right, and **Esc** to return to the menu.
 
