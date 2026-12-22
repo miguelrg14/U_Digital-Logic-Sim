@@ -17,6 +17,7 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 | 03 | Ripple vs lookahead adders · Hack ALU · settle traces | Arithmetic |
 | 04 | SR and D latches · flip-flop · register · RAM8 and RAM64 | Memory |
 | 05 | 8-bit Hack-style computer · own assembler · four programs | Tiny CPU |
+| 06 | Karnaugh map · Quine–McCluskey · hazard-free covers | Minimiser |
 
 Every demo has a help panel (**H**), a settings panel on the right, and **Esc** to return to the menu.
 
@@ -29,6 +30,8 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | ![ADD4 adding 15 and 0 with a carry in: the carry runs through all four full adders](docs/media/02_custom_chips_add4.png) | ![Two 8-bit ALUs adding 30 and 160: the ripple-carry one glitches for 35 ticks, the lookahead one settles in 21](docs/media/03_arithmetic.png) |
 | **04 · Memory** | **05 · Tiny CPU** |
 | ![Timing diagram of a D latch and a flip-flop on the same clock and data, two SR latches let go at once (one oscillates for ever), and eight bytes of RAM](docs/media/04_memory.png) | ![The 8-bit computer halfway through a bubble sort: program listing, registers, instruction pins and the 64 bytes of RAM](docs/media/05_tiny_cpu.png) |
+| **06 · Minimiser (glitch)** | **06 · Minimiser (digit display)** |
+| ![A multiplexer on the map and as three NANDs; the timing diagram shows the output drop for one tick as A falls](docs/media/06_minimiser_glitch.png) | ![Segment a of a digit display: four coloured groups on the map, one of them made of its four corners, and the circuit they give](docs/media/06_minimiser_digit.png) |
 
 ## Highlights
 
@@ -37,6 +40,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 - **Arithmetic (03).** Two 8-bit ALUs in the style of the Hack ALU of Nand2Tetris, built from the chip library of 02 and identical except for their adder. The ripple-carry adder is two ADD4 in a row, 120 NAND. The lookahead one is a Kogge–Stone prefix tree, 170 NAND: each bit generates or propagates a carry, bit 0 absorbs the carry in, and three levels at distance 1, 2 and 4 combine spans until every carry is known. Its prefix cell is 5 NAND: g = NAND(NOT g_hi, NAND(p_hi, g_lo)), p = p_hi AND p_lo. Six control bits (zx, nx, zy, ny, f, no) pick the function; x−y, for one, is NOT(NOT x + y). Every change is replayed as a tick-by-tick trace of both ALUs. Across 4,000 random changes the ripple adder's worst settling time is 35 ticks and the lookahead's 13. Over 3,000 random changes the ripple adder shows 8,710 glitching output bits, one of them flipping 10 more times than it had to.
 - **Memory (04).** Feedback does it: two NANDs wired into each other hold a bit. From that SR latch come a D latch (4 NAND), a master–slave flip-flop (9), an 8-bit register with load (104), RAM8 (1,091) and RAM64 (8,987), each from the one before. Two identical gates let go of /S and /R on the same tick chase each other for ever; real gates are never alike, so the SR latch gives one NAND a second tick of delay and settles. That needed inertial delays in the simulator of 01: a change that is undone before it lands is cancelled, so a pulse shorter than a gate never gets through it. Gates of one tick behave exactly as before. A RAM64 clock cycle applies 3,346 events, almost all of them the clock reaching its 512 flip-flops; the write itself adds 141. The slower gate is Q's, so /Q always moves first and every flip-flop powers up holding 0. The timing diagram also shows the latch's setup time: about five ticks, because its reset path runs through the slower gate.
 - **Tiny CPU (05).** An 8-bit computer in the spirit of Hack from Nand2Tetris, made only of the chips of 01–04: registers A and D, an 8-bit program counter (8 flip-flops, an incrementer of half adders, two bus multiplexers), the lookahead ALU and RAM64. The CPU is 873 NAND and the whole computer 9,860. Instructions are 16 bits from a ROM outside the chip; data is 8 bits. Its own assembler handles labels, variables and Hack's dest=comp;jump syntax, and a reference emulator in plain C# runs alongside. Every register and every byte of RAM are compared after every cycle of four programs (sum, multiply, Fibonacci, bubble sort), 2,177 cycles in all, and they always agree. A cycle takes up to 84 ticks to settle and about 4,600 events. The tests caught a setup-time violation of the simulator's own making: reset and the clock edge set on the same tick let the flip-flops catch pc + 1, so the program started at 1.
+- **Minimiser (06).** From a truth table to the smallest two-level circuit. Quine–McCluskey finds every group that cannot grow; an exact search then picks the fewest that reach every 1, giving up on a branch once groups that share nothing already cost too much. Run on all 65,536 functions of four inputs, it goes from 8.0 products to 4.13 on average, and from 88 transistors to 39. The smallest circuit is not always the best: 63 % of those functions glitch, dropping for a tick when a single input changes, because one group lets go before another takes hold. Asking that every two neighbouring 1s share a group, with the same search, removes all of them for 8 more transistors on average, checked by simulating every change on the simulator of 01. Leaving free the six codes that are not digits takes a seven-segment decoder from 252 transistors to 158.
 - **Modular project.** Every demo has its own folder and assembly, and the plain C# core runs without a scene, so EditMode tests cover it.
 
 ## Tests
@@ -48,6 +52,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | `LogicSim.Arithmetic.Tests` | MUX and PREFIX truth tables; both 8-bit adders checked on all 131,072 input pairs with carry; NAND counts (MUX 4, PREFIX 5, ADD8 120, lookahead 170, ALU 320 and 370); the lookahead adder settles at least a third faster in the worst case; the ripple adder glitches while its carry travels; both ALUs match a reference on all 64 control combinations; the 18 Hack functions do what their names say; the ALUs survive the library file |
 | `LogicSim.Memory.Tests` | The SR latch sets, resets and holds; two identical gates released together never settle while a slower gate settles; the D latch is transparent while enabled; the flip-flop only changes on the rising edge; a register loads only when asked; RAM8 and RAM64 remember every word through 400 random reads and writes; the clock costs far more events than the write; NAND counts; gate delays survive the library file |
 | `LogicSim.TinyCpu.Tests` | The assembler produces Hack's encodings and disassembles back; INC8 on all 256 inputs; the counter resets, loads, counts and wraps; the emulator runs all four programs to their results; the gate-level computer matches the emulator on every register and RAM byte after every cycle of every program; NAND counts |
+| `LogicSim.Minimiser.Tests` | All 256 functions of three inputs are right and cost the same as the cheapest found by brute force; random tables of 4, 5 and 6 inputs are right with and without the glitch-free option; primes cannot grow; known answers, with a ring where nothing is forced; free cells save over a quarter of the transistors; the gates do what the table says and settle in time; the multiplexer glitches until the spare group is added, and no glitch-free circuit ever does; cells side by side on the map differ in one input, across the edges too, and every group is a rectangle |
 
 ## How to run
 
@@ -74,12 +79,14 @@ Project/                        Unity project
     03_Arithmetic/              Adders, prefix tree, Hack-style ALU, settle traces
     04_Memory/                  Latches, flip-flop, register, RAM8 and RAM64, live timing diagram
     05_TinyCpu/                 CPU and computer chips, assembler, emulator, programs, machine view
+    06_Minimiser/               Quine–McCluskey, Karnaugh map, two-level NAND circuits, glitch check
 Documentacion/                  Study notes for each demo (Spanish)
 docs/media/                     Screenshots for this README
 ```
 
 ## References
 
+- Maurice Karnaugh, "The Map Method for Synthesis of Combinational Logic Circuits" (1953); Edward McCluskey, "Minimization of Boolean Functions" (1956): demo 06.
 - Sebastian Lague, [Coding Adventures](https://www.youtube.com/@SebastianLague) and [his repositories](https://github.com/SebLague): the starting ideas of several demos. No code from them is used.
 
 All code and assets: Miguel Rodríguez Gallego, [MIT License](LICENSE).

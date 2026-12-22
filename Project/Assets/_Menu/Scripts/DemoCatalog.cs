@@ -75,6 +75,14 @@ namespace LogicSim.Menu
                 "Run Bubble sort and watch RAM[32..39] fall into order. Each cycle takes about 80 ticks for the gates to settle and some 4,600 events, " +
                 "most of them the clock reaching the RAM's 512 flip-flops. The emulator check never disagrees.",
                 "Sebastian Lague, \"Digital Logic Sim\"; Ben Eater, 8-bit computer"),
+
+            new DemoInfo("06", "Minimiser", "Karnaugh Map · Quine–McCluskey", Gates,
+                "From a truth table to the smallest two-level circuit that does it. Fill in the map; the groups, the formula and the gates follow, and the circuit runs on the simulator of 01, slowly enough to watch a glitch go through it.",
+                "MN_Minimiser",
+                new[] { "Click a cell of the map: 0, 1 or × (never comes)", "Click an input: flip it", "Space: stop or go on changing the inputs", "Panel: ready-made tables, No glitches, speed" },
+                "On the multiplexer, F should stay at 1 while A changes, yet it drops for a tick whenever A falls: one group lets go before the " +
+                "other takes hold. Turn on No glitches: a group that is not needed for the result bridges the two. On the digit display, the × cells are digits that never come, free to be whatever makes the circuit smaller.",
+                "Karnaugh (1953); McCluskey, \"Minimization of Boolean Functions\" (1956)"),
         };
 
         public static bool TryGet(string scene, out DemoInfo demo)

@@ -23,5 +23,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/05_TinyCpu/Scenes/TC_TinyCpu.unity
     guid: 987be3902ec586a4d9e3767a02f3b544
+  - enabled: 1
+    path: Assets/06_Minimiser/Scenes/MN_Minimiser.unity
+    guid: 419ff784c3fed094e8bc9e5dc25bc9b0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

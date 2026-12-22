@@ -21,6 +21,7 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 | 03 | Aritmética | Nand2Tetris | ALU de 8 bits verificada en tests |
 | 04 | Memoria | Nand2Tetris | De latch a RAM |
 | 05 | CPU | Lague; Ben Eater | Programas propios en ensamblador |
+| 06 | Minimizador | Karnaugh (1953); McCluskey (1956) | Búsqueda exacta, circuitos sin glitches comprobados puerta a puerta |
 
 ## Demos
 
@@ -29,3 +30,4 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 - [03 · Aritmética](03_Arithmetic.md)
 - [04 · Memoria](04_Memory.md)
 - [05 · CPU](05_TinyCpu.md)
+- [06 · Minimizador](06_Minimiser.md)
