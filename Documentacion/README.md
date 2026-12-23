@@ -5,8 +5,8 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 ## Método de trabajo
 
 1. Ver el vídeo o leer el artículo de referencia.
-2. Leer el código original **solo como referencia** (los repos de Sebastian Lague están migrados en
-   `Sebastian-Lague_Studies/My project/Assets/SebastianLague/Rxx_*`).
+2. Leer el código original **solo como referencia** (los repos de Sebastian Lague están en
+   <https://github.com/SebLague>).
 3. Cerrar el original y escribir la demo desde cero en este repo: núcleo en C# puro (`Scripts/Core`), un
    MonoBehaviour con `[DemoScene("Nombre")]` y tests EditMode que **midan** algo.
 4. Añadir algo que el original no tenga y contarlo en el README.
