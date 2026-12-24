@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/06_Minimiser/Scenes/MN_Minimiser.unity
     guid: 419ff784c3fed094e8bc9e5dc25bc9b0
+  - enabled: 1
+    path: Assets/07_HomeComputer/Scenes/HC_HomeComputer.unity
+    guid: be1c6ef2ff1bdd44f94af87bd11067e2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

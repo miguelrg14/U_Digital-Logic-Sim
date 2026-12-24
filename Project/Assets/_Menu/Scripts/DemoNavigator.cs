@@ -86,7 +86,7 @@ namespace LogicSim.Menu
 
         void Update()
         {
-            if (InMenu) return;
+            if (InMenu || LabInput.Typing) return;
             if (LabInput.KeyDown(Key.Escape)) BackToMenu();
             if (LabInput.KeyDown(Key.H)) showHelp = !showHelp;
 #if UNITY_EDITOR

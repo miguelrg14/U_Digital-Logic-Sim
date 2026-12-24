@@ -14,6 +14,9 @@ namespace LogicSim.Shared
 
         public static bool KeyHeld(Key key) => Keyboard.current != null && Keyboard.current[key].isPressed;
 
+        /// <summary> A demo sets this while a text field has the keyboard, so letters do not act as shortcuts </summary>
+        public static bool Typing { get; set; }
+
         public static bool Shift => KeyHeld(Key.LeftShift) || KeyHeld(Key.RightShift);
 
         /// <summary> Mouse position in screen pixels, origin bottom-left (same as Camera.ScreenToWorldPoint) </summary>

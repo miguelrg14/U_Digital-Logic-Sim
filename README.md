@@ -4,7 +4,7 @@
 [![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-black?logo=unity)](https://unity.com/releases/editor/archive)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A digital logic simulator written from scratch in Unity (C#, URP): from a single NAND gate to adders, memory and a small working CPU. All in one project, all started from one menu.
+A digital logic simulator written from scratch in Unity (C#, URP): from a single NAND gate to adders, memory, a small working CPU and a computer that runs games. All in one project, all started from one menu.
 
 Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague's Coding Adventures. I write it again from zero with my own architecture, tests and measurements, and add something the original does not have.
 
@@ -18,6 +18,7 @@ Each demo starts from an idea I studied elsewhere, often one of Sebastian Lague'
 | 04 | SR and D latches · flip-flop · register · RAM8 and RAM64 | Memory |
 | 05 | 8-bit Hack-style computer · own assembler · four programs | Tiny CPU |
 | 06 | Karnaugh map · Quine–McCluskey · hazard-free covers | Minimiser |
+| 07 | 16-bit computer of NAND gates · own assembler · games · zoom to the gate | Home Computer |
 
 Every demo has a help panel (**H**), a settings panel on the right, and **Esc** to return to the menu.
 
@@ -32,6 +33,8 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | ![Timing diagram of a D latch and a flip-flop on the same clock and data, two SR latches let go at once (one oscillates for ever), and eight bytes of RAM](docs/media/04_memory.png) | ![The 8-bit computer halfway through a bubble sort: program listing, registers, instruction pins and the 64 bytes of RAM](docs/media/05_tiny_cpu.png) |
 | **06 · Minimiser (glitch)** | **06 · Minimiser (digit display)** |
 | ![A multiplexer on the map and as three NANDs; the timing diagram shows the output drop for one tick as A falls](docs/media/06_minimiser_glitch.png) | ![Segment a of a digit display: four coloured groups on the map, one of them made of its four corners, and the circuit they give](docs/media/06_minimiser_digit.png) |
+| **07 · Home Computer** | **07 · Inside one full adder** |
+| ![A screen playing a snake game above the block diagram of the processor, with the buses of the instruction in progress lit](docs/media/07_home_computer.png) | ![The NAND gates of an XOR inside a full adder of the ALU, with the bit on every wire](docs/media/07_home_computer_nand.png) |
 
 ## Highlights
 
@@ -41,6 +44,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 - **Memory (04).** Feedback does it: two NANDs wired into each other hold a bit. From that SR latch come a D latch (4 NAND), a master–slave flip-flop (9), an 8-bit register with load (104), RAM8 (1,091) and RAM64 (8,987), each from the one before. Two identical gates let go of /S and /R on the same tick chase each other for ever; real gates are never alike, so the SR latch gives one NAND a second tick of delay and settles. That needed inertial delays in the simulator of 01: a change that is undone before it lands is cancelled, so a pulse shorter than a gate never gets through it. Gates of one tick behave exactly as before. A RAM64 clock cycle applies 3,346 events, almost all of them the clock reaching its 512 flip-flops; the write itself adds 141. The slower gate is Q's, so /Q always moves first and every flip-flop powers up holding 0. The timing diagram also shows the latch's setup time: about five ticks, because its reset path runs through the slower gate.
 - **Tiny CPU (05).** An 8-bit computer in the spirit of Hack from Nand2Tetris, made only of the chips of 01–04: registers A and D, an 8-bit program counter (8 flip-flops, an incrementer of half adders, two bus multiplexers), the lookahead ALU and RAM64. The CPU is 873 NAND and the whole computer 9,860. Instructions are 16 bits from a ROM outside the chip; data is 8 bits. Its own assembler handles labels, variables and Hack's dest=comp;jump syntax, and a reference emulator in plain C# runs alongside. Every register and every byte of RAM are compared after every cycle of four programs (sum, multiply, Fibonacci, bubble sort), 2,177 cycles in all, and they always agree. A cycle takes up to 84 ticks to settle and about 4,600 events. The tests caught a setup-time violation of the simulator's own making: reset and the clock edge set on the same tick let the flip-flops catch pc + 1, so the program started at 1.
 - **Minimiser (06).** From a truth table to the smallest two-level circuit. Quine–McCluskey finds every group that cannot grow; an exact search then picks the fewest that reach every 1, giving up on a branch once groups that share nothing already cost too much. Run on all 65,536 functions of four inputs, it goes from 8.0 products to 4.13 on average, and from 88 transistors to 39. The smallest circuit is not always the best: 63 % of those functions glitch, dropping for a tick when a single input changes, because one group lets go before another takes hold. Asking that every two neighbouring 1s share a group, with the same search, removes all of them for 8 more transistors on average, checked by simulating every change on the simulator of 01. Leaving free the six codes that are not digits takes a seven-segment decoder from 252 transistors to 158.
+- **Home Computer (07).** A 16-bit computer of my own design whose whole processor is 8,314 NAND gates and 183 flip-flops: the snake-like game on its screen is run by them. Memory, screen, keys and timer are plain C# behind the processor's pins. The chip of the library of 02 is flattened and sorted so each gate is evaluated after those that feed it; a net holds 64 bits, so the tests run 64 machines at once, and 131,072 random instructions give the same registers, flags and memory as a plain interpreter. Measured on the integrated Intel UHD chip at 1280×720, the gates run 27,000 to 40,000 instructions a second while they run and the interpreter about 35 million; with 5 ms of each frame for the machine that is some 8,500 to 12,500 a second on the gates, at 57 to 60 fps, enough for the games. The assembler names the line of every mistake, and all 65,536 words disassemble to a line that assembles back. Zoom into any block and it opens into its chips, down to NAND, with the bit on every wire.
 - **Modular project.** Every demo has its own folder and assembly, and the plain C# core runs without a scene, so EditMode tests cover it.
 
 ## Tests
@@ -53,6 +57,7 @@ Every demo has a help panel (**H**), a settings panel on the right, and **Esc** 
 | `LogicSim.Memory.Tests` | The SR latch sets, resets and holds; two identical gates released together never settle while a slower gate settles; the D latch is transparent while enabled; the flip-flop only changes on the rising edge; a register loads only when asked; RAM8 and RAM64 remember every word through 400 random reads and writes; the clock costs far more events than the write; NAND counts; gate delays survive the library file |
 | `LogicSim.TinyCpu.Tests` | The assembler produces Hack's encodings and disassembles back; INC8 on all 256 inputs; the counter resets, loads, counts and wraps; the emulator runs all four programs to their results; the gate-level computer matches the emulator on every register and RAM byte after every cycle of every program; NAND counts |
 | `LogicSim.Minimiser.Tests` | All 256 functions of three inputs are right and cost the same as the cheapest found by brute force; random tables of 4, 5 and 6 inputs are right with and without the glitch-free option; primes cannot grow; known answers, with a ring where nothing is forced; free cells save over a quarter of the transistors; the gates do what the table says and settle in time; the multiplexer glitches until the spare group is added, and no glitch-free circuit ever does; cells side by side on the map differ in one input, across the edges too, and every group is a rectangle |
+| `LogicSim.HomeComputer.Tests` | Gates and interpreter agree over 131,072 random instructions on 64 lanes and 100,000 more on the single machine; ALU and multiplier gates match C# on random and edge operands; the compiled evaluator agrees with the event-driven simulator of 01; NAND counts; every word disassembles and assembles back; errors name their line; each program does what it says (bars sorted, fractal equal to C# fixed point, text dot for dot, the snake eats alone and dies biting itself, the paddle game misses when nobody moves); breakpoints and clock phases; running allocates nothing |
 
 ## How to run
 
@@ -80,6 +85,7 @@ Project/                        Unity project
     04_Memory/                  Latches, flip-flop, register, RAM8 and RAM64, live timing diagram
     05_TinyCpu/                 CPU and computer chips, assembler, emulator, programs, machine view
     06_Minimiser/               Quine–McCluskey, Karnaugh map, two-level NAND circuits, glitch check
+    07_HomeComputer/            Processor chips, levelised gate evaluator, interpreter, assembler, programs, zoomable diagram
 Documentacion/                  Study notes for each demo (Spanish)
 docs/media/                     Screenshots for this README
 ```
@@ -87,6 +93,7 @@ docs/media/                     Screenshots for this README
 ## References
 
 - Maurice Karnaugh, "The Map Method for Synthesis of Combinational Logic Circuits" (1953); Edward McCluskey, "Minimization of Boolean Functions" (1956): demo 06.
+- Noam Nisan and Shimon Schocken, [The Elements of Computing Systems](https://www.nand2tetris.org/): the idea of building a computer up from NAND, demos 03 to 05 and 07. The instruction set of 07 is my own.
 - Sebastian Lague, [Coding Adventures](https://www.youtube.com/@SebastianLague) and [his repositories](https://github.com/SebLague): the starting ideas of several demos. No code from them is used.
 
 All code and assets: Miguel Rodríguez Gallego, [MIT License](LICENSE).

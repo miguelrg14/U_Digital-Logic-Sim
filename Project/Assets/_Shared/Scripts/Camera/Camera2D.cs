@@ -15,6 +15,8 @@ namespace LogicSim.Shared
         public Rect View = new Rect(-5, -5, 10, 10);
         public bool AllowPan = true;
         public bool AllowRightDragPan = false;
+        /// <summary> Closest the wheel can go, as a fraction of <see cref="View"/> </summary>
+        public float MinZoom = 0.05f;
 
         Camera cam;
         float zoom = 1f;
@@ -34,7 +36,7 @@ namespace LogicSim.Shared
                 {
                     // Zoom around the mouse: keep the point under it fixed
                     Vector3 before = c.ScreenToWorldPoint(LabInput.MousePosition);
-                    zoom = Mathf.Clamp(zoom * Mathf.Pow(0.88f, scroll), 0.05f, 20f);
+                    zoom = Mathf.Clamp(zoom * Mathf.Pow(0.88f, scroll), MinZoom, 20f);
                     Apply(c);
                     Vector3 after = c.ScreenToWorldPoint(LabInput.MousePosition);
                     pan += (Vector2)(before - after);
@@ -42,13 +44,16 @@ namespace LogicSim.Shared
                 if (LabInput.MiddleHeld || (AllowRightDragPan && LabInput.RightHeld))
                     pan -= LabInput.MouseDelta * (2f * c.orthographicSize / Mathf.Max(1, Screen.height));
             }
-            if (LabInput.KeyDown(UnityEngine.InputSystem.Key.R) && LabInput.Shift)
-            {
-                zoom = 1f;
-                pan = Vector2.zero;
-            }
+            if (!LabInput.Typing && LabInput.KeyDown(UnityEngine.InputSystem.Key.R) && LabInput.Shift) ResetView();
 
             Apply(c);
+        }
+
+        /// <summary> Back to <see cref="View"/> as it is: no wheel zoom, no panning </summary>
+        public void ResetView()
+        {
+            zoom = 1f;
+            pan = Vector2.zero;
         }
 
         void Apply(Camera c)

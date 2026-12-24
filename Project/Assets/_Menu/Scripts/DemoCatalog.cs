@@ -83,6 +83,14 @@ namespace LogicSim.Menu
                 "On the multiplexer, F should stay at 1 while A changes, yet it drops for a tick whenever A falls: one group lets go before the " +
                 "other takes hold. Turn on No glitches: a group that is not needed for the result bridges the two. On the digit display, the × cells are digits that never come, free to be whatever makes the circuit smaller.",
                 "Karnaugh (1953); McCluskey, \"Minimization of Boolean Functions\" (1956)"),
+
+            new DemoInfo("07", "Home Computer", "A Game from NAND Gates", Computer,
+                "A small 16-bit computer to see at every level: the program on its screen, the assembler that made it, the instruction running and the blocks of the processor lighting up as data moves. Zoom into a block and it opens into the chips it is made of, down to the NAND gates, which is what runs the game.",
+                "HC_HomeComputer",
+                new[] { "Arrows or WASD: play; let go and it plays itself", "Wheel: zoom into the processor, down to NAND", "Middle or right drag: move; Shift+R: see it all", "Panel: programs, speed, step, source and listing", "Listing: click a line to stop there" },
+                "Pause and press Phase: fetch, execute and, for a load or a store, a third phase, each lighting its own buses. " +
+                "Zoom into the ALU, then the adder, then one full adder: the bits on those NANDs are the ones adding up the snake's next position.",
+                "Nisan & Schocken, \"The Elements of Computing Systems\" (Nand2Tetris)"),
         };
 
         public static bool TryGet(string scene, out DemoInfo demo)

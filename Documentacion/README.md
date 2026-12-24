@@ -22,6 +22,7 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 | 04 | Memoria | Nand2Tetris | De latch a RAM |
 | 05 | CPU | Lague; Ben Eater | Programas propios en ensamblador |
 | 06 | Minimizador | Karnaugh (1953); McCluskey (1956) | Búsqueda exacta, circuitos sin glitches comprobados puerta a puerta |
+| 07 | Ordenador doméstico | Nand2Tetris | Máquina propia de 16 bits, juegos que corren sobre NAND, acercamiento hasta las puertas |
 
 ## Demos
 
@@ -31,3 +32,4 @@ Apuntes de estudio de cada demo: qué técnica es, de dónde sale, qué he hecho
 - [04 · Memoria](04_Memory.md)
 - [05 · CPU](05_TinyCpu.md)
 - [06 · Minimizador](06_Minimiser.md)
+- [07 · Ordenador doméstico](07_HomeComputer.md)
